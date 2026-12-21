@@ -1,0 +1,30 @@
+Test Drive Unlimited 1 — Upgrading Flat .2DB/.3DG Headlights to Volumetric Cones
+Preset: Oahu Midnight
+================================================================================
+
+WHY STOCK TDU1 NIGHT MODS LOOK "FLAT" (NON-RAYS)
+  In stock Eden Games vehicle archives (Euro/Bnk/Vehicules/*.bnk), headlight
+  beams are painted as flat white/yellow alpha planes mapped to static .2db
+  textures. They never react to viewing angle, fog, road roughness, or nearby
+  guardrails — they just float like paper stickers.
+
+PAIRING YOUR .3DG MESH WITH THE NATIVE d3d9.dll RAY HOOK
+  1. Unpack the target car's .bnk using TDUMT2 or Krom's BNK Extractor.
+  2. Open the .3dg mesh in ZModeler 2 (with the TDU .3dg filter plugin).
+  3. Locate the flat headlight flare / beam sub-mesh:
+     - REMOVE rigid flat ground-sticker quads so they don't fight the real
+       d3d9.dll ray-projected spotlight cones on asphalt!
+     - Keep ONLY the recessed projector bulb lens + small volumetric nozzle
+       cone extending 1.8m–2.6m in front of the bumper.
+  4. Replace the beam .2db texture (convert via TDUMT2 Texture Tools):
+     - Format:       DXT5 with smooth 8-bit alpha mipmaps
+     - Base Color:   RGB(255, 232, 213) [5200K / #FFE8D5]
+     - Center Alpha: 210 -> Edges: 0 (exponential radial falloff)
+     - Distance:     Fade to 0% alpha over 27.5° outer / 18.7° inner cone
+  5. Update the .2dm material flags:
+     - Blending:     Additive (SRC_ALPHA, ONE)
+     - DepthWrite:   FALSE (prevents cutting hard edges through rain/fog)
+     - TwoSided:     FALSE with Fresnel angle fade so cones disappear gently
+                     when viewed side-on rather than looking like sharp cards.
+  6. Repack the .bnk and run with d3d9.dll + tdu1_lights.ini active so the
+     real projected rays light up roads, walls, guardrails, and wet puddles.
