@@ -1,0 +1,31 @@
+name: Build TDU1 d3d9.dll (x86)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-x86-dll:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x86 (32-bit)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Compile d3d9.dll
+        shell: cmd
+        run: |
+          cd d3d9_proxy
+          cl /O2 /LD /EHsc /MT tdu1_d3d9_lights.cpp /link /DEF:tdu1_d3d9.def /OUT:d3d9.dll d3dcompiler.lib user32.lib
+
+      - name: Upload drag-and-drop ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TDU1_DragDrop_d3d9_NightMod
+          path: |
+            d3d9_proxy/d3d9.dll
+            tdu1_lights.ini
